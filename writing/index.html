@@ -112,7 +112,20 @@
       const data = await response.json();
 
       if (data.result) {
-        output.innerHTML = data.result.replace(/\n/g, '<br>');
+        // Display paired Markdown bold markers as real bold text, without interpreting HTML.
+        output.replaceChildren();
+        String(data.result).split(/\r?\n/).forEach((line, index) => {
+          if (index) output.appendChild(document.createElement('br'));
+          line.split(/\*\*([^*]+)\*\*/g).forEach((part, partIndex) => {
+            if (partIndex % 2 === 1) {
+              const strong = document.createElement('strong');
+              strong.textContent = part;
+              output.appendChild(strong);
+            } else {
+              output.appendChild(document.createTextNode(part));
+            }
+          });
+        });
       } else if (data.error) {
         output.textContent = `エラー: ${data.error}`;
       } else {
